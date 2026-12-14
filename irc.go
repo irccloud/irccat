@@ -52,8 +52,7 @@ func (i *IRCCat) connectIRC(debug bool) error {
 
 	irccon.AddCallback("001", i.handleWelcome)
 	irccon.AddCallback("PRIVMSG", func(event *irc.Event) {
-		msg := event.Message()
-		if (msg[0] == '?' || msg[0] == '!') && len(msg) > 1 {
+		if isCommand(event.Message()) {
 			go i.handleCommand(event)
 		}
 	})
@@ -66,6 +65,14 @@ func (i *IRCCat) connectIRC(debug bool) error {
 	irccon.AddCallback("NICK", i.handleNick)
 
 	return nil
+}
+
+// isCommand reports whether a PRIVMSG body is a command for irccat: a '?'
+// or '!' followed by at least one character. The body can be empty, for
+// example a blank line of a multiline message that a server replays from
+// its history on join.
+func isCommand(msg string) bool {
+	return len(msg) > 1 && (msg[0] == '?' || msg[0] == '!')
 }
 
 func (i *IRCCat) handleWelcome(e *irc.Event) {
