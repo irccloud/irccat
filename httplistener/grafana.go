@@ -4,8 +4,9 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/spf13/viper"
 	"net/http"
+
+	"github.com/spf13/viper"
 )
 
 type grafanaMatch struct {
@@ -40,5 +41,5 @@ func (hl *HTTPListener) grafanaAlertHandler(w http.ResponseWriter, request *http
 	msg += " " + alert.RuleUrl
 
 	log.Infof("%s [%s] Grafana alert", request.RemoteAddr, viper.GetString("http.listeners.grafana"))
-	hl.irc.Privmsgf(viper.GetString("http.listeners.grafana"), msg)
+	hl.irc.Privmsg(viper.GetString("http.listeners.grafana"), msg)
 }
